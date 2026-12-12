@@ -1,25 +1,48 @@
 
 import os
 
+import streamlit as st
 from dotenv import load_dotenv
 from google import genai
 from PIL import Image
 
-# Load API key
+
+# --------------------------------------------------
+# LOAD GEMINI API KEY
+# --------------------------------------------------
+
 load_dotenv()
 
 API_KEY = os.getenv("GEMINI_API_KEY")
 
+# If the local .env key is unavailable,
+# try Streamlit Cloud Secrets.
+if not API_KEY:
+    try:
+        API_KEY = st.secrets.get("GEMINI_API_KEY")
+    except Exception:
+        API_KEY = None
+
 if not API_KEY:
     raise ValueError(
-        "GEMINI_API_KEY not found. Check your .env file."
+        "GEMINI_API_KEY not found. "
+        "Configure it in your local .env file "
+        "or Streamlit Cloud Secrets."
     )
 
-# Connect to Gemini
+
+# --------------------------------------------------
+# CONNECT TO GEMINI
+# --------------------------------------------------
+
 client = genai.Client(api_key=API_KEY)
 
 MODEL_NAME = "gemini-3.5-flash-lite"
 
+
+# --------------------------------------------------
+# TEXT-BASED AI ASSISTANT
+# --------------------------------------------------
 
 def ask_gemini(prompt: str) -> str:
     """Send a text question to Gemini."""
@@ -35,6 +58,10 @@ def ask_gemini(prompt: str) -> str:
     return response.text or "Gemini returned an empty response."
 
 
+# --------------------------------------------------
+# SHRIMP IMAGE ANALYSIS
+# --------------------------------------------------
+
 def analyze_shrimp_image(
     image: Image.Image,
     question: str = ""
@@ -47,7 +74,7 @@ def analyze_shrimp_image(
     if image is None:
         return "Please provide a shrimp image."
 
-    if not question.strip():
+    if not question or not question.strip():
         question = (
             "Examine this shrimp image and describe "
             "any visible abnormalities or health concerns."
