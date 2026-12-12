@@ -1,0 +1,8 @@
+
+streamlit>=1.39
+pillow
+opencv-python
+numpy
+pandas
+google-genai
+python-dotenv
